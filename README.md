@@ -74,6 +74,8 @@ pm2 start src/index.js --name signal-x
 pm2 save
 ```
 
+**Bot panels** (Bot-Hosting, Pterodactyl and similar): upload the files, keep the start file as `index.js`, and start the server. The panel runs `npm install` for you.
+
 **Railway, Render, Koyeb, Fly.io** use the included `Dockerfile` and `Procfile`. Add a persistent volume mounted at `/data` and set `DATA_DIR=/data`.
 
 **Termux (Android)**

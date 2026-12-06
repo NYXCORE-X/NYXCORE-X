@@ -4,16 +4,24 @@
   "description": "SIGNAL X — a command bot for Signal, built on @nyxcore/signal-baileys.",
   "private": true,
   "type": "module",
-  "main": "src/index.js",
+  "main": "index.js",
   "scripts": {
-    "start": "node --no-warnings src/index.js",
-    "dev": "node --no-warnings --watch src/index.js",
+    "start": "node --no-warnings index.js",
+    "dev": "node --no-warnings --watch index.js",
     "test": "node --test test/*.test.js"
   },
-  "keywords": ["signal", "signal-bot", "bot", "baileys", "nyxcore"],
+  "keywords": [
+    "signal",
+    "signal-bot",
+    "bot",
+    "baileys",
+    "nyxcore"
+  ],
   "author": "NYXCORE-X",
   "license": "MIT",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@nyxcore/signal-baileys": "^0.4.0"
   }
