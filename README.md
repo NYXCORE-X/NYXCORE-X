@@ -136,6 +136,8 @@ Useful options on a command: `usage`, `owner: true`, `groupOnly`, `dmOnly`, `coo
 
 ## ❓ FAQ
 
+**"The Signal engine is not installed".** The bot needs the engine that talks to Signal. Run `npm install @milady/signal-native` in your host console or terminal and start again. If it prints an error, open an issue with the full error text.
+
 **The QR code expired.** Restart the bot and scan the new one.
 
 **The bot ignores me.** Check the prefix, check `MODE` is not `private`, and make sure you are not banned. Flooding (more than 8 commands in 10 seconds) pauses you for 30 seconds.

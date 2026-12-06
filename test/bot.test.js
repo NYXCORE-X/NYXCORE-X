@@ -219,3 +219,11 @@ test('database survives restart and recovers from a corrupt file', async () => {
   assert.equal(new JsonDB(path).user('u9').coins, 100)
   assert.ok(readdirSync(dataDir).some((f) => f.includes('corrupt')))
 })
+
+test('preflight: reports a missing engine clearly, passes when present', async () => {
+  const { checkEngine } = await import('../src/preflight.js')
+  const missing = await checkEngine(async () => { throw new Error('Cannot find package') })
+  assert.equal(missing.ok, false)
+  assert.match(missing.message, /npm install @milady\/signal-native/)
+  assert.deepEqual(await checkEngine(async () => ({})), { ok: true })
+})
