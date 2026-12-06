@@ -16,12 +16,12 @@
 
 ---
 
-SIGNAL X is the Signal version of the bots you know from WhatsApp, such as LIGHT MD and VOID X. It runs on [`@nyxcore/signal-baileys`](https://github.com/NYXCORE-X/signal-baileys), the NYXCORE Signal library with the same Baileys-style API.
+SIGNAL X is the Signal version of the bots you know from WhatsApp, such as LIGHT MD and VOID X. It runs on [`@nyxcore/signal-baileys`](https://github.com/NYXCORE-X/signal-baileys), the NYXCORE Signal library with the same Baileys-style API. Under the hood the library drives [signal-cli](https://github.com/AsamK/signal-cli), which the bot downloads for you on first start (Linux x86_64).
 
 You link it to Signal as a device (scan a QR code once), and it answers commands in private chats and groups.
 
 > [!NOTE]
-> **Status:** all 60 commands and the bot logic are covered by automated tests that run against a simulated Signal connection. Linking to the real Signal service depends on the engine behind `@nyxcore/signal-baileys`, so expect to report and fix small things during your first live run. Sending and receiving files is not available yet.
+> **Status:** the bot and all 60 commands are covered by automated tests, including a full run (link, receive a command, reply) on the real engine code against a simulated signal-cli. It has not been run against the live Signal service yet, so expect to report and fix small things during your first real run.
 
 ## ⚡ Features
 
@@ -46,7 +46,7 @@ cp .env.example .env      # optional: edit your settings
 npm start
 ```
 
-1. A **QR code** appears in the terminal.
+1. On first start the bot downloads signal-cli (a one-time download), then a **QR code** appears in the console. If the QR looks broken in your panel, set `SHOW_LINK_URL=true` and use the printed link text with an offline QR tool.
 2. On your phone open **Signal → Settings → Linked devices → Link new device** and scan it.
 3. The console prints a one-time line like `.claim 1a2b3c4d`. Send that to the bot **in a private chat** to become the owner.
 4. Send `.ping`, then `.menu`.
@@ -100,6 +100,9 @@ Set these in `.env` or as environment variables. All are optional.
 | `DATA_DIR` | `./data` | Where the session and bot data live |
 | `TIMEZONE` | `Africa/Lagos` | Default for `.time` |
 | `PRINT_QR` | `true` | Show the link QR in the terminal |
+| `AUTO_INSTALL` | `true` | Download signal-cli on first start if it is missing (Linux x86_64) |
+| `SIGNAL_CLI_PATH` | empty | Use your own signal-cli program instead |
+| `SHOW_LINK_URL` | `false` | Also print the link text next to the QR |
 | `LOG_LEVEL` | `info` | `trace`, `debug`, `info`, `warn`, `error` |
 
 ## 📜 Commands
@@ -136,7 +139,9 @@ Useful options on a command: `usage`, `owner: true`, `groupOnly`, `dmOnly`, `coo
 
 ## ❓ FAQ
 
-**"The Signal engine is not installed".** The bot needs the engine that talks to Signal. Run `npm install @milady/signal-native` in your host console or terminal and start again. If it prints an error, open an issue with the full error text.
+**"signal-cli is not available".** The bot could not find or download signal-cli. Check the lines under "What I tried" in the console. On a non-Linux or ARM machine, install signal-cli yourself (it needs Java there) and set `SIGNAL_CLI_PATH`. Details: [docs/SIGNAL-CLI.md](https://github.com/NYXCORE-X/signal-baileys/blob/main/docs/SIGNAL-CLI.md).
+
+**The bot uses a lot of memory.** signal-cli adds roughly 100 to 300 MB on top of the bot. Small free hosts may be too tight.
 
 **The QR code expired.** Restart the bot and scan the new one.
 
@@ -144,7 +149,7 @@ Useful options on a command: `usage`, `owner: true`, `groupOnly`, `dmOnly`, `coo
 
 **I lost the owner claim code.** Stop the bot, set `"owners": []` and `"claimCode": null` in `data/bot-db.json`, then start it again to get a new code. Or set `OWNER_UUIDS` directly.
 
-**Can it send images, voice notes or files?** Not yet. That needs support in the Signal engine and will switch on automatically when it lands.
+**Can it send images, voice notes or files?** The library can, but the bot's commands only send text for now.
 
 **Will my account get banned?** Signal does not run an official bot platform, so use a spare account, keep broadcasts small, and don't spam.
 

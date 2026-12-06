@@ -117,6 +117,10 @@ export async function startBot({ config, engine, logger, db: injectedDb, log = c
   })
 
   sock.ev.on('connection.update', (u) => {
+    if (u.qr) {
+      log('  Scan the QR above in Signal: Settings → Linked devices → Link new device.')
+      if (config.showLinkUrl) log(`  Link text (turn the QR off with SHOW_LINK_URL=false):\n  ${u.qr}`)
+    }
     if (u.connection === 'open') log(`✅ ${config.botName} is online${sock.user?.phoneNumber ? ` as ${sock.user.phoneNumber}` : ''}`)
     else if (u.connection === 'connecting' && u.lastDisconnect) log('🔄 Connection dropped, reconnecting…')
     else if (u.connection === 'close') {

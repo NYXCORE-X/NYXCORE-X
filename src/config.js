@@ -25,6 +25,8 @@ export function loadConfig(env = process.env) {
     dataDir: env.DATA_DIR || './data',
     timezone: env.TIMEZONE || 'Africa/Lagos',
     printQR: bool(env.PRINT_QR, true),
+    showLinkUrl: bool(env.SHOW_LINK_URL, false),
+    autoInstall: bool(env.AUTO_INSTALL, true),
     logLevel: env.LOG_LEVEL || 'info',
   }
 }

@@ -23,6 +23,6 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@nyxcore/signal-baileys": "^0.4.0"
+    "@nyxcore/signal-baileys": "^0.5.0"
   }
 }

@@ -1,20 +1,25 @@
-import { makeLogger } from '@nyxcore/signal-baileys'
+import { makeLogger, createSignalCliEngine } from '@nyxcore/signal-baileys'
 import { loadEnvFile, loadConfig } from './config.js'
 import { startBot } from './bot.js'
-import { checkEngine } from './preflight.js'
+import { prepareSignalCli } from './preflight.js'
 
 loadEnvFile()
 const config = loadConfig()
 
 console.log(`\n  ⚡ ${config.botName} · starting…\n`)
 
-const engine = await checkEngine()
-if (!engine.ok) {
-  console.error(engine.message)
+const cli = await prepareSignalCli(config)
+if (!cli.ok) {
+  console.error(cli.message)
   process.exit(1)
 }
+console.log(`  signal-cli: ${cli.version}\n`)
 
-const bot = await startBot({ config, logger: makeLogger(config.logLevel) })
+const bot = await startBot({
+  config,
+  engine: createSignalCliEngine({ binary: cli.path }),
+  logger: makeLogger(config.logLevel),
+})
 bot.onClosed = () => process.exit(1) // let your host / Docker restart us
 
 const shutdown = async () => {

@@ -220,10 +220,50 @@ test('database survives restart and recovers from a corrupt file', async () => {
   assert.ok(readdirSync(dataDir).some((f) => f.includes('corrupt')))
 })
 
-test('preflight: reports a missing engine clearly, passes when present', async () => {
-  const { checkEngine } = await import('../src/preflight.js')
-  const missing = await checkEngine(async () => { throw new Error('Cannot find package') })
-  assert.equal(missing.ok, false)
-  assert.match(missing.message, /npm install @milady\/signal-native/)
-  assert.deepEqual(await checkEngine(async () => ({})), { ok: true })
+test('preflight: uses a working signal-cli, then falls back, then auto-installs, then explains', async () => {
+  const { prepareSignalCli } = await import('../src/preflight.js')
+  const config = { dataDir: '/tmp/x-data', autoInstall: true }
+  const log = () => {}
+
+  // 1. found on PATH
+  const ok = await prepareSignalCli(config, { signalCliVersion: async (p) => { if (p === 'signal-cli') return 'signal-cli 1.0'; throw new Error('nope') }, log })
+  assert.deepEqual(ok, { ok: true, path: 'signal-cli', version: 'signal-cli 1.0' })
+
+  // 2. missing -> auto install into DATA_DIR/bin
+  let installedInto
+  const installed = await prepareSignalCli(config, {
+    signalCliVersion: async () => { throw new Error('not found') },
+    installSignalCli: async ({ dir }) => { installedInto = dir; return { path: dir + '/signal-cli', version: 'signal-cli 2.0' } },
+    log,
+  })
+  assert.equal(installedInto, '/tmp/x-data/bin')
+  assert.equal(installed.ok, true)
+
+  // 3. install fails -> clear message
+  const failed = await prepareSignalCli(config, {
+    signalCliVersion: async () => { throw new Error('not found') },
+    installSignalCli: async () => { throw new Error('HTTP 404') },
+    log,
+  })
+  assert.equal(failed.ok, false)
+  assert.match(failed.message, /HTTP 404/)
+  assert.match(failed.message, /SIGNAL_CLI_PATH/)
+
+  // 4. auto install off -> never tries to download
+  let tried = false
+  const off = await prepareSignalCli({ ...config, autoInstall: false }, {
+    signalCliVersion: async () => { throw new Error('not found') },
+    installSignalCli: async () => { tried = true },
+    log,
+  })
+  assert.equal(off.ok, false)
+  assert.equal(tried, false)
+})
+
+test('config: AUTO_INSTALL and SHOW_LINK_URL parsing', async () => {
+  const { loadConfig } = await import('../src/config.js')
+  assert.equal(loadConfig({}).autoInstall, true)
+  assert.equal(loadConfig({ AUTO_INSTALL: 'false' }).autoInstall, false)
+  assert.equal(loadConfig({}).showLinkUrl, false)
+  assert.equal(loadConfig({ SHOW_LINK_URL: 'true' }).showLinkUrl, true)
 })
